@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-861
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.hospitalactivitiescoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-861")
+  (:iri-base "https://itonami.cloud/ns/hospital-activities-coordination#")
+
+  (class :hospital-activities-coordination/BedAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:hospital-activities-coordination/DomainGovernedArtifact])
+    (:primary-key :hospital-activities-coordination/entityId)
+    (:required [:hospital-activities-coordination/entityId :hospital-activities-coordination/roomCode :hospital-activities-coordination/bedNumber :hospital-activities-coordination/isAvailable :hospital-activities-coordination/turnoverScheduledAt :hospital-activities-coordination/lastUpdatedBy])
+    (:invariant "The governor validates that all coordination actions remain within administrative scope and never touch clinical decision-making.")
+    (:meaning "governor"))
+
+  (class :hospital-activities-coordination/VisitorAccessSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:hospital-activities-coordination/DomainGovernedArtifact])
+    (:primary-key :hospital-activities-coordination/entityId)
+    (:required [:hospital-activities-coordination/entityId :hospital-activities-coordination/visitorName :hospital-activities-coordination/scheduledStart :hospital-activities-coordination/scheduledEnd :hospital-activities-coordination/isConfirmed :hospital-activities-coordination/accessZone])
+    (:invariant "The advisor proposes logistics optimizations but has no authority to approve or reject clinical matters.")
+    (:meaning "advisor"))
+
+  (class :hospital-activities-coordination/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:hospital-activities-coordination/DomainGovernedArtifact])
+    (:primary-key :hospital-activities-coordination/entityId)
+    (:required [:hospital-activities-coordination/entityId :hospital-activities-coordination/supplyCategory :hospital-activities-coordination/quantity :hospital-activities-coordination/isFulfilled :hospital-activities-coordination/requestedAt :hospital-activities-coordination/estimatedDeliveryAt])
+    (:invariant "Each operation must be traceable to a coordination log entry and must not contain clinical assessment data.")
+    (:meaning "operation"))
+
+  (class :hospital-activities-coordination/StaffShiftProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:hospital-activities-coordination/DomainGovernedArtifact])
+    (:primary-key :hospital-activities-coordination/entityId)
+    (:required [:hospital-activities-coordination/entityId :hospital-activities-coordination/proposedStaffId :hospital-activities-coordination/shiftDate :hospital-activities-coordination/shiftStart :hospital-activities-coordination/shiftEnd :hospital-activities-coordination/isApproved])
+    (:invariant "Phases transition only through governor-approved state changes; no phase may encode clinical triage logic.")
+    (:meaning "phase"))
+
+  (class :hospital-activities-coordination/FacilitySafetyFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:hospital-activities-coordination/DomainGovernedArtifact])
+    (:primary-key :hospital-activities-coordination/entityId)
+    (:required [:hospital-activities-coordination/entityId :hospital-activities-coordination/hazardType :hospital-activities-coordination/locationCode :hospital-activities-coordination/severityLevel :hospital-activities-coordination/isResolved :hospital-activities-coordination/flaggedAt])
+    (:invariant "The store persists only administrative coordination state; clinical records are strictly excluded from its schema.")
+    (:meaning "store"))
+
+  (class :hospital-activities-coordination/CoordinationLog
+    (:extends [:kotoba/Resource])
+    (:implements [:hospital-activities-coordination/DomainGovernedArtifact])
+    (:primary-key :hospital-activities-coordination/entityId)
+    (:required [:hospital-activities-coordination/entityId :hospital-activities-coordination/actionType :hospital-activities-coordination/actorId :hospital-activities-coordination/occurredAt :hospital-activities-coordination/isVerified :hospital-activities-coordination/notes])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An audit ledger entry recording administrative coordination actions and state transitions."))
+
+  (relation :hospital-activities-coordination/bedAssignedToRoom
+    (:from :hospital-activities-coordination/BedAssignment)
+    (:to :hospital-activities-coordination/CoordinationLog)
+    (:foreign-key :hospital-activities-coordination/entityId))
+
+  (relation :hospital-activities-coordination/visitorScheduleForZone
+    (:from :hospital-activities-coordination/VisitorAccessSchedule)
+    (:to :hospital-activities-coordination/CoordinationLog)
+    (:foreign-key :hospital-activities-coordination/entityId))
+
+  (relation :hospital-activities-coordination/supplyOrderTrackedBy
+    (:from :hospital-activities-coordination/SupplyOrder)
+    (:to :hospital-activities-coordination/CoordinationLog)
+    (:foreign-key :hospital-activities-coordination/entityId))
+
+  (relation :hospital-activities-coordination/shiftProposalAuditedBy
+    (:from :hospital-activities-coordination/StaffShiftProposal)
+    (:to :hospital-activities-coordination/CoordinationLog)
+    (:foreign-key :hospital-activities-coordination/entityId))
+
+  (relation :hospital-activities-coordination/safetyFlagResolvedBy
+    (:from :hospital-activities-coordination/FacilitySafetyFlag)
+    (:to :hospital-activities-coordination/CoordinationLog)
+    (:foreign-key :hospital-activities-coordination/entityId))
+
+  (action :hospital-activities-coordination/assign-bed-turnover
+    (:target :hospital-activities-coordination/BedAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedule a room turnover and mark the bed as available for reassignment."))
+
+  (action :hospital-activities-coordination/confirm-visitor-slot
+    (:target :hospital-activities-coordination/VisitorAccessSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirm a scheduled visitor access time slot."))
+
+  (action :hospital-activities-coordination/fulfill-supply-order
+    (:target :hospital-activities-coordination/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a non-clinical supply order as fully fulfilled."))
+
+  (action :hospital-activities-coordination/approve-shift-proposal
+    (:target :hospital-activities-coordination/StaffShiftProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Administratively approve a proposed staff shift for the roster."))
+
+  (action :hospital-activities-coordination/resolve-safety-flag
+    (:target :hospital-activities-coordination/FacilitySafetyFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a facility hazard or maintenance flag as resolved."))
+
+  (action :hospital-activities-coordination/log-coordination-event
+    (:target :hospital-activities-coordination/CoordinationLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an administrative coordination action in the audit ledger."))
+
+)
