@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-861" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-861-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.hospitalactivitiescoordination" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic861" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic861" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Hospital Activities Coordination Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Administrative-only ontology for hospital back-office logistics coordination covering bed assignment, visitor scheduling, supply tracking, shift proposals, and facility safety flags." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/hospital-activities-coordination-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-861 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-861: cloud-itonami-isic-861" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic861ToRepositoryAnchor",
+    "fromObject": "Isic861SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic861ToCanonicalParent",
+    "fromObject": "Isic861SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 4 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-861-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "BedAssignment": "entityId",
-  "VisitorAccessSchedule": "entityId",
-  "SupplyOrder": "entityId",
-  "StaffShiftProposal": "entityId",
-  "FacilitySafetyFlag": "entityId",
-  "CoordinationLog": "entityId"
+  "Isic861SchemeEntry": "schemeEntryId",
+  "Isic861ConceptNode": "conceptNodeId",
+  "Isic861CrosswalkEdge": "crosswalkEdgeId",
+  "Isic861Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "assign-bed-turnover": {
-    "objectType": "BedAssignment",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic861SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "confirm-visitor-slot": {
-    "objectType": "VisitorAccessSchedule",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isic861ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "fulfill-supply-order": {
-    "objectType": "SupplyOrder",
-    "primaryKey": "entityId"
-  },
-  "approve-shift-proposal": {
-    "objectType": "StaffShiftProposal",
-    "primaryKey": "entityId"
-  },
-  "resolve-safety-flag": {
-    "objectType": "FacilitySafetyFlag",
-    "primaryKey": "entityId"
-  },
-  "log-coordination-event": {
-    "objectType": "CoordinationLog",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic861CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
